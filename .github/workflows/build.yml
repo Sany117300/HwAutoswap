@@ -12,8 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
-      - run: unzip -q HwAutoswap_v3.zip && cd HwAutoswap && gradle build --no-daemon
+      - name: build
+        run: |
+          zip=$(ls -- *.zip | sort -V | tail -n1)
+          echo "Собираю: $zip"
+          unzip -q "$zip" -d work
+          cd "$(dirname "$(find work -name build.gradle | head -n1)")"
+          gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: HwAutoswap_v3
-          path: HwAutoswap/build/libs/*.jar
+          name: HwAutoswap
+          path: work/**/build/libs/*.jar
