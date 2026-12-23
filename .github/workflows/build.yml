@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +25,7 @@ jobs:
         with:
           name: HwAutoswap
           path: work/**/build/libs/*.jar
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-$GITHUB_RUN_NUMBER" $(find work -path '*/build/libs/*.jar') --title "Сборка $GITHUB_RUN_NUMBER" --notes "Автосборка"
